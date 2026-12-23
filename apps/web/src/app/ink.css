@@ -1,0 +1,30 @@
+:root.ink-reveal::view-transition {
+  pointer-events: none;
+}
+
+:root.ink-reveal::view-transition-group(root),
+:root.ink-reveal::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root.ink-reveal::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask-image: url(#ink-mask);
+  animation: ink-settle 1.5s linear both;
+}
+
+@keyframes ink-settle {
+  0% { opacity: 0; }
+  5%, 100% { opacity: 1; }
+}
+
+:root.ink-reveal body * {
+  transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.ink-fade, :root.ink-fade body, :root.ink-fade body * {
+    transition: color .32s, background-color .32s, border-color .32s, fill .32s, stroke .32s;
+  }
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="从全国地图进入漳州美食清单；页面内容仅供静态交互原型展示。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%2353b896%22 d=%22M16 2a11 11 0 0 0-11 11c0 8 11 17 11 17s11-9 11-17A11 11 0 0 0 16 2Zm0 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z%22/%3E%3C/svg%3E">
+  <title>旅行地图 · 城市旅行筹备与体验</title>
+  <link rel="stylesheet" href="assets/prototype.css?v=20261221-2">
+  <link rel="stylesheet" href="assets/ink.css">
+  <script src="data/guide-data.js"></script>
+  <script src="data/geo-data.js"></script>
+  <script src="data/city-lines.js"></script>
+  <script src="data/map-places.js"></script>
+  <script src="data/zhangzhou-districts.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-back" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6M6.5 10H17"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.8"/><path d="m13.2 13.2 4 4"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 20 20"><path d="M16.5 12.4A7.1 7.1 0 0 1 7.6 3.5 7.5 7.5 0 1 0 16.5 12.4Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2M10 16.2v2M18.2 10h-2M3.8 10h-2m14-5.8-1.4 1.4M5.6 14.4l-1.4 1.4m11.6 0-1.4-1.4M5.6 5.6 4.2 4.2"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 20 20"><path d="M10 3.3v13.4M3.3 10h13.4"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 20 20"><path d="M3.3 10h13.4"/></symbol>
+    <symbol id="icon-locate" viewBox="0 0 20 20"><path d="M10 2.3v3.1m0 9.2v3.1m7.7-7.7h-3.1m-9.2 0H2.3m7.7-5.4a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8Z"/></symbol>
+    <symbol id="icon-caret" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+    <symbol id="icon-person" viewBox="0 0 20 20"><circle cx="10" cy="6" r="3.7"/><path d="M3.3 18c0-8 13.4-8 13.4 0"/></symbol>
+    <symbol id="icon-tiles" viewBox="0 0 20 20"><path d="M3 3h5v5H3zm9 0h5v5h-5zM3 12h5v5H3zm9 0h5v5h-5z"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+    <symbol id="icon-sort" viewBox="0 0 20 20"><path d="M10 3v14m-5-5 5 5 5-5"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 20 20"><path d="m10 1.8 2.5 5.3 5.7.8-4.1 4 .9 5.8-5-2.8-5 2.8.9-5.8-4.1-4 5.7-.8Z"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r=".7"/><circle cx="10" cy="10" r=".7"/><circle cx="15.5" cy="10" r=".7"/></symbol>
+    <symbol id="icon-tick" viewBox="0 0 20 20"><path d="M4 10.5 8 15 16 5.5"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 20 20"><path d="M4.5 3.5Q4.5 2 6 2h8q1.5 0 1.5 1.5V18L10 14l-5.5 4Z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.8"/><path d="M10 5.8v4.5l2.8 1.5"/></symbol>
+  </svg>
+
+  <main class="screen map-screen" data-screen="map" aria-label="全国旅行地图">
+    <svg id="china-map" class="china-map" viewBox="0 0 1600 980" role="group" aria-labelledby="china-map-description" preserveAspectRatio="xMidYMid meet">
+      <title id="china-map-description">点击省份查看地名。漳州市域亮起；放大后显示区县，可直接进入攻略。</title>
+      <defs>
+        <linearGradient id="jade" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0" stop-color="var(--jade-light)"/><stop offset="1" stop-color="var(--jade)"/>
+        </linearGradient>
+      </defs>
+      <g id="map-world">
+        <g id="province-layer"></g>
+        <path id="city-boundaries"/>
+        <g id="sea-layer"></g>
+        <path id="zhangzhou-region" class="zhangzhou-region" role="button" tabindex="0" aria-label="打开福建省漳州市攻略"></path>
+        <g id="district-layer" aria-hidden="true"></g>
+      </g>
+      <g id="map-labels" text-anchor="middle" dominant-baseline="central" aria-hidden="true"></g>
+    </svg>
+    <button class="theme-toggle map-theme" type="button" aria-label="切换为夜间模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span class="theme-label">夜间</span></button>
+    <button id="map-origin" class="back-link map-origin" type="button" data-zoom="reset" aria-label="返回全国视图" hidden><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>全国</button>
+    <div class="map-tools" aria-label="地图缩放控制">
+      <button class="icon-button map-zoom" type="button" data-zoom="in" aria-label="放大地图"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+      <button class="icon-button map-zoom" type="button" data-zoom="out" aria-label="缩小地图"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button class="icon-button map-reset" type="button" data-zoom="reset" aria-label="重置地图缩放"><svg class="icon" aria-hidden="true"><use href="#icon-locate"/></svg></button>
+    </div>
+    <p class="map-live visually-hidden" aria-live="polite">点击地图上亮起的漳州市区域，打开旅行攻略。</p>
+  </main>
+
+  <main class="screen page-screen" data-screen="guide" aria-label="漳州旅行攻略" hidden>
+    <header class="pagebar">
+      <div class="route-line">
+        <button class="back-link" type="button" data-route="map" aria-label="返回地图"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        <span class="breadcrumb"><span>福建省</span><span class="breadcrumb-sep">/</span><span>漳州</span></span>
+      </div>
+      <div class="page-actions">
+        
+        <button class="theme-toggle" type="button" aria-label="切换为夜间模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span class="theme-label">夜间</span></button>
+        <button class="auth-link" type="button" data-route="auth">登录</button>
+        <button class="admin-link" type="button" data-route="admin" hidden>攻略管理</button>
+      </div>
+    </header>
+    <div class="guide-layout">
+      <h1 class="visually-hidden">福建省漳州市旅行清单</h1>
+      <figure class="city-cover" id="city-cover" hidden><figcaption>漳州 · 城市实景</figcaption></figure>
+      <nav id="type-filter" class="type-filter" aria-label="旅行事项类型" hidden></nav>
+      <section class="guide-filters" aria-label="筛选漳州旅行清单">
+        <div class="filter-row filter-row-primary">
+          <div class="segmented-filter" id="status-filters" role="group" aria-label="按筹备状态筛选">
+            <button class="filter-tab" type="button" data-status="all">全部 <span data-status-count="all">105</span></button>
+            <button class="filter-tab" type="button" data-status="considering">待考虑 <span data-status-count="considering">0</span></button>
+            <button class="filter-tab" type="button" data-status="planned">计划去 <span data-status-count="planned">0</span></button>
+            <button class="filter-tab" type="button" data-status="visited">已体验 <span data-status-count="visited">0</span></button>
+          </div>
+          <label class="select-wrap category-select-wrap"><span class="visually-hidden">菜品分类筛选</span><svg class="icon tiles-icon" aria-hidden="true"><use href="#icon-tiles"/></svg><select id="category-select" aria-label="按菜品分类筛选"><option value="all">全部菜品分类</option></select><svg class="icon select-caret" aria-hidden="true"><use href="#icon-caret"/></svg></label>
+          <div class="search-wrap"><svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="store-search" type="search" autocomplete="off" placeholder="搜索店名、菜品或位置" aria-label="搜索店名、菜品或位置"><button class="search-clear" type="button" aria-label="清除搜索内容" hidden>清除</button></div>
+        </div>
+        <div class="filter-row-secondary"><div id="popular-categories" class="popular-categories" aria-label="热门菜品分类"></div><label class="select-wrap district-select-wrap"><span class="visually-hidden">区县筛选</span><select id="district-select" aria-label="按区县筛选"><option value="all">全部区县</option></select><svg class="icon select-caret" aria-hidden="true"><use href="#icon-caret"/></svg></label></div>
+        <div class="source-note"><span id="result-count" role="status"></span><button id="reset-filters" class="text-button" hidden>清除筛选</button><span class="sample-data-label">行程状态为演示</span><button class="mobile-sort" type="button">网络提及<svg class="icon" aria-hidden="true"><use href="#icon-sort"/></svg></button></div>
+      </section>
+      <section class="guide-content" id="guide-content" tabindex="-1" aria-label="漳州餐饮攻略清单">
+        <div class="list-heading list-grid"><span id="name-heading">店名 / 推荐菜品</span><span>类别</span><button id="mention-sort" type="button">网络提及<svg class="icon" aria-hidden="true"><use href="#icon-sort"/></svg></button><span>位置 / 备注</span><span>行程状态</span><span></span></div>
+        <div class="store-list" id="store-list" role="list"></div>
+        <div class="empty-state" id="empty-stores" hidden></div>
+        <button class="load-more" id="load-more" type="button" hidden>显示更多条目</button>
+      </section>
+    </div>
+  </main>
+
+  <main class="screen page-screen" data-screen="detail" aria-label="旅行事项详情" hidden>
+    <header class="pagebar">
+      <div class="route-line"><button class="back-link" type="button" data-route="guide"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg><span>返回漳州清单</span></button><span class="breadcrumb"><span>福建省</span><span class="breadcrumb-sep">/</span><span>漳州</span></span></div>
+      <div class="page-actions"><button class="theme-toggle" type="button" aria-label="切换为夜间模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span class="theme-label">夜间</span></button><button class="auth-link" type="button" data-route="auth">登录</button><button class="admin-link" type="button" data-route="admin" hidden>攻略管理</button></div>
+    </header>
+    <article class="detail-layout" id="detail-content"></article>
+  </main>
+
+  <main class="screen page-screen admin-screen" data-screen="admin" aria-label="攻略管理" hidden>
+    <header class="pagebar"><div class="route-line"><button class="back-link" type="button" data-route="guide"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg><span>返回漳州攻略</span></button><span class="breadcrumb">攻略管理</span></div><div class="page-actions"><span class="admin-role-caption">管理员 · 可编辑</span><button class="theme-toggle" type="button" aria-label="切换为夜间模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span class="theme-label">夜间</span></button></div></header>
+    <div class="admin-layout">
+      <nav class="admin-tabs" aria-label="攻略管理区域"><button class="admin-tab is-selected" type="button" data-admin-tab="items">旅行事项</button><button class="admin-tab" type="button" data-admin-tab="types">内容类别与城市照片</button><button class="admin-tab" type="button" data-admin-tab="permissions">用户权限</button></nav>
+      <section class="admin-panel" id="admin-items" data-admin-panel="items"><div class="admin-panel-head"><div><h2>共用攻略清单</h2><p>新增事项、调整共享行程状态；来源提及数据保持不变。</p></div><button class="primary-button" type="button" data-action="add-item">添加事项</button></div><div class="admin-store-list" id="admin-store-list"></div></section>
+      <section class="admin-panel" id="admin-types" data-admin-panel="types" hidden><div class="admin-panel-head"><div><h2>内容类别</h2><p>旅客只看到有内容的类别；空类别可以先由管理员添加。</p></div></div><div class="admin-categories" id="admin-categories"></div><section class="admin-subsection"><div class="subsection-copy"><h3>漳州城市实景照</h3><p>仅展示管理员提供的城市实拍；未上传照片时不占用页面空间。</p></div><label class="secondary-button upload-button">选择城市照片<input id="city-cover-upload" type="file" accept="image/*" hidden></label><button id="remove-city-cover" class="text-button" type="button" hidden>移除照片</button></section></section>
+      <section class="admin-panel permission-panel" id="admin-permissions" data-admin-panel="permissions" hidden><div class="admin-panel-head"><div><h2>三档访问权限</h2><p>普通用户和游客可读，获邀用户可写，发布后直接显示；可编辑默认只有管理员。</p></div></div><div class="permission-card"><div class="permission-setting"><div><strong>允许下放攻略编辑权限</strong><p>管理员开启后可单独委任协作者；关闭后仅管理员可编辑。</p></div><label class="switch"><input id="delegate-edit-toggle" type="checkbox"><span class="switch-track" aria-hidden="true"></span><span class="visually-hidden">允许下放攻略编辑权限</span></label></div><div class="delegation-control" id="delegation-control"></div></div><section class="permission-card invite-card"><div><h3>邀请参与者</h3><p>受邀用户可为去过的地点评分，实地体验由管理员记录。</p></div><form class="invite-form" id="invite-form"><label class="field-label" for="invite-email">邀请邮箱</label><input id="invite-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required><button class="primary-button" type="submit">生成演示邀请</button></form><div class="invite-results" id="invite-results" aria-live="polite"><p class="empty-inline">本次会话尚无邀请。</p></div></section><div class="permission-legend"><span><strong>可读</strong>游客、普通用户</span><span><strong>可写</strong>管理员邀请</span><span><strong>可编辑</strong>管理员；开启后可以单独委托</span></div></section>
+    </div>
+  </main>
+
+  <main class="screen page-screen auth-screen" data-screen="auth" aria-label="账号交互演示" hidden>
+    <header class="pagebar"><div class="route-line"><button class="back-link" type="button" data-route="guide"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg><span>返回漳州攻略</span></button><span class="breadcrumb">账户访问</span></div><div class="page-actions"><span class="prototype-badge">无真实登录</span><button class="theme-toggle" type="button" aria-label="切换为夜间模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span class="theme-label">夜间</span></button></div></header>
+    <section class="auth-layout">
+      <div class="auth-copy"><h1>加入漳州攻略</h1><p>公开清单无需登录。接受管理员邀请后，可以为去过的地点打分。</p></div>
+      <div class="auth-panel">
+        <div class="auth-mode" role="group" aria-label="选择演示账号操作"><button type="button" data-auth-mode="login">登录</button><button type="button" data-auth-mode="invite">接受邀请</button></div>
+        <form id="auth-form">
+          <label class="field-label">演示邮箱<input id="auth-email" name="email" type="email" autocomplete="off" placeholder="guest@example.com" required></label>
+          <label class="field-label" id="invite-code-field" hidden>演示邀请码<input id="auth-invite-code" name="invite" autocomplete="off" placeholder="填写管理员生成的代码"></label>
+          <p id="auth-hint" class="form-hint"></p>
+          <button class="primary-button auth-submit" type="submit">模拟登录</button>
+        </form>
+        <p class="form-hint">只在此页模拟，不创建账号。请勿填写真实资料。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+  <aside class="prototype-dock" aria-label="模拟身份" hidden>
+    <button class="prototype-dock-trigger" id="prototype-dock-toggle" type="button" aria-expanded="false" aria-controls="prototype-controls"><span>演示</span><span class="prototype-role-current">访客</span><svg class="icon dock-chevron" aria-hidden="true"><use href="#icon-caret"/></svg></button>
+    <div class="prototype-controls" id="prototype-controls" hidden><p class="prototype-controls-title">切换演示身份</p><div id="role-list"></div><p class="prototype-controls-note">仅在本页模拟，刷新后重置。</p></div>
+  </aside>
+  <script src="assets/map.js?v=20261221-3"></script>
+  <script src="assets/admin.js"></script>
+  <script src="assets/ink.js"></script>
+  <script src="assets/prototype.js"></script>
+</body>
+</html>

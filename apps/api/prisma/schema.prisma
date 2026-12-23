@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MEMBER
+}
+
+enum AccessLevel {
+  READ
+  WRITE
+  EDIT
+}
+
+enum RegionLevel {
+  PROVINCE
+  CITY
+  DISTRICT
+}
+
+enum ContentType {
+  FOOD
+  LODGING
+  ATTRACTION
+  TRANSPORT
+}
+
+enum EntryStatus {
+  CONSIDERING
+  PLANNED
+  VISITED
+}
+
+enum FeedbackKind {
+  RATING
+  EXPERIENCE
+}
+
+model User {
+  id                String       @id @default(cuid())
+  email             String       @unique
+  passwordHash      String
+  sessionVersion    Int          @default(0)
+  displayName       String
+  role              UserRole     @default(MEMBER)
+  accessLevel       AccessLevel  @default(READ)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  feedback          Feedback[]
+  createdInvites    Invitation[] @relation("CreatedInvitations")
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  email       String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+  createdById String
+  createdBy   User      @relation("CreatedInvitations", fields: [createdById], references: [id])
+
+  @@index([email])
+}
+
+model Setting {
+  id                    String  @id @default("global")
+  editDelegationEnabled Boolean @default(false)
+}
+
+model Region {
+  id       String      @id @default(cuid())
+  code     Int         @unique
+  name     String
+  level    RegionLevel
+  parentId String?
+  parent   Region?     @relation("RegionTree", fields: [parentId], references: [id])
+  children Region[]    @relation("RegionTree")
+  guides   Guide[]
+  entries  GuideItem[]
+}
+
+model Guide {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  title        String
+  provinceName String
+  cityName     String
+  cityCode     Int         @unique
+  city         Region      @relation(fields: [cityCode], references: [code])
+  coverUrl     String?
+  published    Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  entries      GuideItem[]
+}
+
+model GuideItem {
+  id               String       @id @default(cuid())
+  legacyKey        String       @unique
+  guideId          String
+  guide            Guide        @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  type             ContentType  @default(FOOD)
+  name             String
+  category         String
+  recommendedDishes String
+  locationText     String
+  districtCode     Int?
+  district         Region?      @relation(fields: [districtCode], references: [code])
+  status           EntryStatus  @default(CONSIDERING)
+  networkMentions  Int          @default(0)
+  sourceParts      Json?
+  photoUrl         String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  feedback         Feedback[]
+
+  @@index([guideId, type])
+  @@index([guideId, category])
+  @@index([guideId, districtCode])
+  @@index([guideId, status])
+}
+
+model Feedback {
+  id        String       @id @default(cuid())
+  entryId   String
+  entry     GuideItem    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind      FeedbackKind
+  body      String?
+  score     Int?
+  identityTag String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  deletedAt DateTime?
+
+  ratingKey String? @unique
+
+  @@index([entryId, kind])
+}

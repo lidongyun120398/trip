@@ -1,0 +1,31 @@
+:root.ink-reveal::view-transition {
+  pointer-events: none;
+}
+
+:root.ink-reveal::view-transition-group(root),
+:root.ink-reveal::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root.ink-reveal::view-transition-new(root) {
+  mask-image: url("data:image/svg+xml,\
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'>\
+      <filter id='bleed' filterUnits='userSpaceOnUse' x='-60' y='-50' width='1780' height='1000'>\
+        <feTurbulence type='fractalNoise' baseFrequency='.007 .034' numOctaves='2' seed='8' result='pigment'/>\
+        <feDisplacementMap in='SourceGraphic' in2='pigment' scale='28' xChannelSelector='R' yChannelSelector='G' result='edge'/>\
+        <feGaussianBlur in='edge' stdDeviation='3.7' result='wet'/>\
+        <feComposite in='edge' in2='wet' operator='arithmetic' k2='.76' k3='.24'/>\
+      </filter>\
+      <path filter='url(%23bleed)' d='M-150 -140H605 C698 -128 754 -156 824 -126 S884 -96 851 -62 C833 -42 839 -29 867 -19 C912 -3 930 21 889 40 C870 49 847 43 839 63 C825 88 845 103 867 97 C893 90 910 107 889 125 C865 145 844 130 841 153 S866 181 884 188 C915 198 907 227 875 237 C847 246 831 239 828 264 C823 294 851 301 883 286 S914 282 898 312 C886 333 860 326 848 347 S846 380 875 389 C907 400 925 422 894 445 C872 460 849 442 834 459 C813 483 839 499 865 498 S898 480 908 504 C921 535 894 546 862 554 C837 561 832 577 848 592 S889 594 901 619 S881 644 852 648 C823 653 822 670 846 686 S896 688 909 711 S897 742 866 754 C838 764 819 752 812 775 C804 801 833 811 864 804 S916 812 894 839 C879 857 855 844 844 862 S854 899 879 891 S916 900 895 924 C872 948 854 958 851 982 H-150Z'/>\
+    </svg>");
+  mask-repeat: no-repeat;
+  mask-position: left center;
+  mask-size: 0% 110%;
+  animation: ink-wet 1.46s cubic-bezier(.16, .76, .22, 1) both;
+}
+
+@keyframes ink-wet {
+  from { mask-size: 0% 110%; }
+  to { mask-size: 176% 110%; }
+}

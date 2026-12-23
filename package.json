@@ -1,0 +1,31 @@
+{
+  "name": "travel-guide",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "env:init": "node scripts/init-env.mjs",
+    "sync:data": "node scripts/sync-data.mjs",
+    "dev": "concurrently -n web,api -c cyan,magenta \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:web": "npm run sync:data && npm --workspace apps/web run dev",
+    "dev:api": "dotenv -- npm --workspace apps/api run start:dev",
+    "build": "npm run sync:data && npm run build:web && npm run build:api",
+    "build:web": "npm --workspace apps/web run build",
+    "build:api": "npm --workspace apps/api run build",
+    "typecheck": "npm run typecheck:web && npm run typecheck:api",
+    "typecheck:web": "npm --workspace apps/web run typecheck",
+    "typecheck:api": "npm --workspace apps/api run typecheck",
+    "db:generate": "npm --workspace apps/api run prisma:generate",
+    "db:migrate": "dotenv -- npm --workspace apps/api run prisma:migrate",
+    "db:seed": "npm run sync:data && dotenv -- npm --workspace apps/api run prisma:seed",
+    "db:setup": "npm run db:generate && npm run db:migrate && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "dotenv-cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}

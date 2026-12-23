@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+apps/web/src/data/generated/
+apps/api/prisma/generated/
+*.log
+.local-check/
+apps/web/public/atlas/
+apps/api/uploads/
+*.tsbuildinfo
+apps/web/next-env.d.ts
+output/
+*.dump
+photos-backup/
